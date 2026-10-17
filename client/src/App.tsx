@@ -1,8 +1,8 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
-import { lazy, Suspense } from "react";
+import { Route, Switch, useLocation } from "wouter";
+import { lazy, Suspense, useEffect } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -18,6 +18,21 @@ import { GuideCatalog, GuidePage } from "./pages/GuidePages";
 
 const PdfTool = lazy(() => import("./pages/PdfTool"));
 const PdfToolRoute = () => <Suspense fallback={<div className="client-tool-loading">PDF 변환 도구를 준비하는 중입니다.</div>}><PdfTool /></Suspense>;
+
+function ScrollToTop() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+
+    return () => {
+      window.history.scrollRestoration = "auto";
+    };
+  }, [location]);
+
+  return null;
+}
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -71,6 +86,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
+          <ScrollToTop />
           <Router />
         </TooltipProvider>
       </ThemeProvider>
